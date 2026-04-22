@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — docu-mind{% endblock %}
+
+{% set active_page = "dashboard" %}
+
+{% block content %}
+<div class="row">
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3 col-xl-2">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-funnel me-1"></i> Filters
+            </div>
+            <div class="card-body">
+                <form id="filter-form" hx-get="/search" hx-target="#document-results" hx-trigger="change" hx-indicator="#search-spinner">
+                    <!-- Source type filter -->
+                    <div class="mb-3">
+                        <label for="filter-source-type" class="form-label small fw-semibold">Source Type</label>
+                        <select id="filter-source-type" name="source_type" class="form-select form-select-sm">
+                            <option value="">All Sources</option>
+                            <option value="upload">Upload</option>
+                            <option value="link">Web Link</option>
+                            <option value="rss">RSS Feed</option>
+                        </select>
+                    </div>
+
+                    <hr>
+
+                    <!-- Dynamic schema fields -->
+                    {% for field_name, field_info in schema_model.model_fields.items() %}
+                    <div class="mb-3">
+                        <label for="filter-{{ field_name }}" class="form-label small fw-semibold">
+                            {{ field_name | replace('_', ' ') | title }}
+                        </label>
+                        {% if 'enum' in field_info.annotation.__class__.__name__ | lower %}
+                        <select id="filter-{{ field_name }}" name="{{ field_name }}" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            {% for member in field_info.annotation %}
+                            <option value="{{ member.value }}">{{ member.value }}</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <input type="text"
+                               id="filter-{{ field_name }}"
+                               name="{{ field_name }}"
+                               class="form-control form-control-sm"
+                               placeholder="Filter by {{ field_name | replace('_', ' ') | title }}">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="document.getElementById('filter-form').reset(); htmx.trigger('#filter-form', 'change');">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Results -->
+    <div class="col-lg-9 col-xl-10">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-file-earmark-text me-1"></i> Documents</h5>
+            <div id="search-spinner" class="htmx-indicator">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Loading…</span>
+                </div>
+            </div>
+        </div>
+        <div id="document-results">
+            {% include "partials/document_cards.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Debounce text input changes
+    document.querySelectorAll('#filter-form input[type="text"]').forEach(input => {
+        let timeout;
+        input.addEventListener('input', () => {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                htmx.trigger('#filter-form', 'change');
+            }, 400);
+        });
+    });
+</script>
+{% endblock %}

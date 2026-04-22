@@ -1,0 +1,66 @@
+{% if documents %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for doc in documents %}
+    <div class="col">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title">
+                    {% if doc.get('title') %}
+                        {{ doc.title[:100] }}{% if doc.title|length > 100 %}…{% endif %}
+                    {% else %}
+                        <em class="text-muted">Untitled</em>
+                    {% endif %}
+                </h6>
+
+                {% if doc.get('summary') %}
+                <p class="card-text small text-muted">
+                    {{ doc.summary[:200] }}{% if doc.summary|length > 200 %}…{% endif %}
+                </p>
+                {% endif %}
+
+                <!-- Schema fields -->
+                <div class="mb-2">
+                    {% for field_name in schema_model.model_fields.keys() %}
+                        {% if field_name not in ['title', 'summary'] and doc.get(field_name) %}
+                        <span class="badge bg-light text-dark border me-1 mb-1">
+                            {{ field_name | replace('_', ' ') | title }}:
+                            {% if doc[field_name] is string and doc[field_name]|length > 30 %}
+                                {{ doc[field_name][:30] }}…
+                            {% else %}
+                                {{ doc[field_name] }}
+                            {% endif %}
+                        </span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    <span class="badge {% if doc.source_type == 'upload' %}bg-success{% elif doc.source_type == 'link' %}bg-info{% elif doc.source_type == 'rss' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                        {{ doc.source_type | upper }}
+                    </span>
+                    {% if doc.created_at %}{{ doc.created_at }}{% endif %}
+                </small>
+                <div class="btn-group btn-group-sm">
+                    {% if doc.source_type == 'upload' %}
+                    <a href="/download/{{ doc.id }}" class="btn btn-outline-primary btn-sm" title="Download file">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    {% endif %}
+                    {% if doc.source and doc.source.startswith('http') %}
+                    <a href="{{ doc.source }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Open source">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+    <p class="mt-2">No documents found. Add documents from the <a href="/setup">Setup</a> page.</p>
+</div>
+{% endif %}

@@ -1,0 +1,33 @@
+/* docu-mind custom styles */
+
+/* Smooth HTMX content transitions */
+#document-results {
+    transition: opacity 0.2s ease;
+}
+
+/* Card hover effect */
+.card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Badge truncation */
+.badge {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Filter sidebar sticky */
+@media (min-width: 992px) {
+    .col-lg-3 {
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+    }
+}

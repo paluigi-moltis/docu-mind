@@ -1,0 +1,29 @@
+[project]
+name = "docu-mind"
+version = "0.1.0"
+description = "Internal intranet document extraction pipeline — ingest, extract, and index documents with LLM-powered structured data extraction."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.136.0",
+    "feedparser>=6.0.12",
+    "jinja2>=3.1.6",
+    "lancedb>=0.30.2",
+    "markitdown>=0.1.5",
+    "outlines>=1.2.12",
+    "polars>=1.40.0",
+    "pydantic>=2.13.3",
+    "python-dotenv>=1.2.2",
+    "python-multipart>=0.0.26",
+    "uvicorn>=0.45.0",
+]
+
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docu_mind"]

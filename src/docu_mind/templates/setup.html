@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Setup — docu-mind{% endblock %}
+
+{% set active_page = "setup" %}
+
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-gear me-1"></i> Setup &amp; Management</h4>
+
+<div class="row">
+    <!-- Upload Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-cloud-upload me-1"></i> Upload Document
+            </div>
+            <div class="card-body">
+                <form hx-post="/upload" hx-target="#upload-result" hx-indicator="#upload-spinner" hx-encoding="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file-input" class="form-label">PDF / DOCX file</label>
+                        <input type="file" id="file-input" name="file" class="form-control" accept=".pdf,.docx,.doc,.txt,.md">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-upload me-1"></i> Upload &amp; Process
+                    </button>
+                </form>
+                <div id="upload-spinner" class="htmx-indicator text-center mt-2">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <div class="small text-muted">Processing…</div>
+                </div>
+                <div id="upload-result" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- URL Submission Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-link-45deg me-1"></i> Submit URL
+            </div>
+            <div class="card-body">
+                <form hx-post="/submit-url" hx-target="#url-result" hx-indicator="#url-spinner">
+                    <div class="mb-3">
+                        <label for="url-input" class="form-label">Web URL</label>
+                        <input type="url" id="url-input" name="url" class="form-control" placeholder="https://example.com/article" required>
+                    </div>
+                    <button type="submit" class="btn btn-info w-100">
+                        <i class="bi bi-arrow-right-circle me-1"></i> Submit &amp; Process
+                    </button>
+                </form>
+                <div id="url-spinner" class="htmx-indicator text-center mt-2">
+                    <div class="spinner-border text-info" role="status"></div>
+                    <div class="small text-muted">Processing…</div>
+                </div>
+                <div id="url-result" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RSS Feed Management Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-rss me-1"></i> RSS Feeds
+            </div>
+            <div class="card-body">
+                <form hx-post="/rss/add" hx-target="#rss-list" hx-indicator="#rss-add-spinner">
+                    <div class="mb-3">
+                        <label for="rss-input" class="form-label">Feed URL</label>
+                        <input type="url" id="rss-input" name="feed_url" class="form-control" placeholder="https://example.com/feed.xml" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-plus-circle me-1"></i> Add Feed
+                    </button>
+                </form>
+                <div id="rss-add-spinner" class="htmx-indicator text-center mt-2">
+                    <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                </div>
+
+                <hr>
+
+                <!-- RSS Feed List (loaded via HTMX) -->
+                <div id="rss-list">
+                    {% include "partials/rss_feed_list.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

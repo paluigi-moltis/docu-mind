@@ -1,0 +1,10 @@
+{
+  "title": "string",
+  "summary": "string",
+  "category": "enum:Technology,Science,Health,Business,Politics,Entertainment,Sports,Education,Other",
+  "sentiment": "enum:Positive,Neutral,Negative",
+  "key_topics": "string",
+  "relevance_score": "float",
+  "author": "string",
+  "language": "string"
+}
