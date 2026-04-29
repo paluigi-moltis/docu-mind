@@ -4,6 +4,7 @@
 
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.136+-green.svg)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ## Architecture
@@ -62,6 +63,37 @@ Edit `schemas/active_schema.json` to define which fields the LLM should extract 
 
 ```bash
 uv run uvicorn docu_mind.main:app --host 0.0.0.0 --port 8000
+```
+
+Open [http://localhost:8000](http://localhost:8000).
+
+## Docker
+
+A pre-built image is available on Docker Hub and is automatically published on every [release](https://github.com/paluigi-moltis/docu-mind/releases).
+
+### Pull & run
+
+```bash
+docker run -d \
+  --name docu-mind \
+  -p 8000:8000 \
+  -e LLM_API_BASE_URL=https://api.openai.com/v1 \
+  -e LLM_API_KEY=*** \
+  -e LLM_MODEL=gpt-4o-mini \
+  -v docu-mind-data:/app/data \
+  -v docu-mind-uploads:/app/uploads \
+  paluigimoltis/docu-mind:latest
+```
+
+> Replace `paluigimoltis` with your Docker Hub username if you build from source.
+
+### Build from source
+
+```bash
+git clone https://github.com/paluigi-moltis/docu-mind.git
+cd docu-mind
+docker build -t docu-mind .
+docker run -d -p 8000:8000 --env-file .env docu-mind
 ```
 
 Open [http://localhost:8000](http://localhost:8000).
@@ -154,6 +186,11 @@ The extraction schema is a **flat JSON file** (`schemas/active_schema.json`) tha
 
 ```
 docu-mind/
+├── .github/
+│   └── workflows/
+│       └── docker-publish.yml    # ← Build & push on release
+├── Dockerfile
+├── .dockerignore
 ├── pyproject.toml
 ├── .env.example
 ├── schemas/
